@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AutoZap API Tester</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div>
+        <p class="eyebrow">MVP local</p>
+        <h1>AutoZap API Tester</h1>
+        <p class="subtitle">
+          Painel simples para testar leads, mensagens, WhatsApp, agendamentos e
+          orçamentos.
+        </p>
+      </div>
+      <div class="status-card" id="status-card">
+        <span class="dot" id="status-dot"></span>
+        <div>
+          <strong id="status-label">Verificando...</strong>
+          <p id="status-detail"></p>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <h2>Testes rápidos</h2>
+        <p class="hint">
+          Clique em um botão. A resposta aparece à direita. IDs criados são
+          salvos automaticamente para os próximos testes.
+        </p>
+
+        <div class="group">
+          <h3>Leads</h3>
+          <div class="actions">
+            <button data-test="list-leads">Listar leads</button>
+            <button data-test="create-lead" class="primary">Criar lead teste</button>
+            <button data-test="get-lead">Buscar lead</button>
+            <button data-test="update-lead">Atualizar lead</button>
+            <button data-test="delete-lead" class="danger">Deletar lead</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Mensagens</h3>
+          <p class="hint">
+            Envio usa a API. <strong>Respostas do lead</strong> entram na API com
+            <code>direction: inbound</code> — confira com «Ver respostas» ou
+            «Monitorar» (polling) ou via webhook em tempo real.
+          </p>
+          <label>
+            Telefone (com DDI — preenchido ao listar leads)
+            <input id="phone" type="text" placeholder="5517997451788" />
+          </label>
+          <label>
+            Mensagem
+            <input id="message" type="text" value="Olá! Teste da API AutoZap." />
+          </label>
+          <div class="actions">
+            <button data-test="send-message" class="primary">Enviar mensagem</button>
+            <button data-test="list-messages">Listar todas</button>
+            <button data-test="list-inbound-messages">Ver respostas do lead</button>
+            <button id="toggle-monitor" type="button" class="monitor-btn">
+              Monitorar respostas
+            </button>
+          </div>
+          <div id="monitor-status" class="monitor-status hidden" aria-live="polite">
+            <span class="dot ok"></span>
+            <span id="monitor-label">Monitorando…</span>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>WhatsApp</h3>
+          <div class="actions">
+            <button data-test="list-instances">Listar instâncias</button>
+            <button data-test="instance-status">Status da instância</button>
+          </div>
+          <label>
+            ID da instância (preenchido ao listar)
+            <input id="instance-id" type="text" placeholder="uuid da instância" />
+          </label>
+        </div>
+
+        <div class="group">
+          <h3>Agendamentos</h3>
+          <p class="hint">
+            Requer um <strong>Lead ID</strong> + horário de início e fim. Use
+            «Criar teste» antes de atualizar/cancelar.
+          </p>
+          <div class="actions">
+            <button data-test="list-appointments">Listar</button>
+            <button data-test="create-appointment" class="primary">Criar teste</button>
+            <button data-test="update-appointment">Atualizar</button>
+            <button data-test="cancel-appointment" class="danger">Cancelar</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Orçamentos</h3>
+          <div class="actions">
+            <button data-test="list-quotes">Listar</button>
+            <button data-test="create-quote" class="primary">Criar teste</button>
+            <button data-test="accept-quote">Marcar aceito</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>IDs para testes (preenchidos automaticamente ou manualmente)</h3>
+          <p class="hint">
+            Para buscar/atualizar/deletar, primeiro clique em
+            <strong>Criar lead teste</strong> ou <strong>Listar leads</strong>.
+          </p>
+          <label>
+            Lead ID
+            <input id="lead-id" type="text" placeholder="uuid do lead" />
+          </label>
+          <label>
+            Agendamento ID
+            <input id="appointment-id" type="text" placeholder="uuid do agendamento" />
+          </label>
+          <label>
+            Orçamento ID
+            <input id="quote-id" type="text" placeholder="uuid do orçamento" />
+          </label>
+        </div>
+      </section>
+
+      <section class="panel response-panel">
+        <div class="response-header">
+          <h2>Resposta da API</h2>
+          <button id="clear-response" class="ghost">Limpar</button>
+        </div>
+        <div id="last-inbound" class="inbound-card hidden">
+          <div class="inbound-card-header">
+            <strong>Última resposta do lead</strong>
+            <span id="last-inbound-time" class="inbound-time"></span>
+          </div>
+          <p id="last-inbound-phone" class="inbound-meta"></p>
+          <p id="last-inbound-content" class="inbound-content"></p>
+        </div>
+
+        <pre id="response">Aguardando teste...</pre>
+
+        <div class="webhook-box">
+          <div class="response-header">
+            <h2>Webhooks recebidos</h2>
+            <button id="refresh-webhooks" class="ghost">Atualizar</button>
+          </div>
+          <p class="hint">
+            Configure no Portal AutoZap a URL pública do webhook (eventos como
+            <code>message.received</code>). Local:
+            <code id="webhook-url">http://localhost:3333/webhook</code>
+            <br />
+            Para receber de fora, exponha com ngrok e use a URL HTTPS:
+            <code>ngrok http 3333</code>
+          </p>
+          <pre id="webhooks">Nenhum webhook ainda.</pre>
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
